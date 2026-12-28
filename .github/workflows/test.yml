@@ -1,0 +1,35 @@
+name: access-control tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Start local Supabase
+        run: npx supabase start
+      - name: Write .env.local from the local stack
+        run: |
+          KEY=$(npx supabase status -o json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s.slice(s.indexOf("{"))).PUBLISHABLE_KEY))')
+          printf 'NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\n' "$KEY" > .env.local
+      - name: Security advisor
+        run: npx supabase db advisors --type security --fail-on error
+      - name: Access-control tests
+        run: npm test
+      - name: Mutation check
+        run: npm run test:mutation
+      - name: Build
+        run: npm run build
