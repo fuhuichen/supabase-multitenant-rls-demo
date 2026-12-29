@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type Role = "owner" | "admin" | "member" | "viewer";
 export const ROLES: Role[] = ["owner", "admin", "member", "viewer"];
-export const STATUSES = ["open", "in_progress", "done", "closed"] as const;
+export { STATUSES } from "./statuses";
 
 export const canManage = (role: Role) => role === "owner" || role === "admin";
 export const canWrite = (role: Role) => role !== "viewer";

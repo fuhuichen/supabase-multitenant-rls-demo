@@ -27,7 +27,7 @@ jobs:
           printf 'NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\n' "$KEY" > .env.local
       - name: Security advisor
         run: npx supabase db advisors --type security --fail-on error
-      - name: Access-control tests
+      - name: Access-control and assistant tests
         run: npm test
       - name: Mutation check
         run: npm run test:mutation

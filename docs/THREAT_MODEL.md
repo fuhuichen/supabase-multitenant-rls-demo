@@ -69,6 +69,13 @@ A compromised owner account and a compromised database host are out of scope.
 T18 to T20 were found by auditing this project. See
 [the audit report](audit/2026-12-sample-audit.md).
 
+## The AI assistant
+
+The assistant has its own threat table, A1 to A16, in
+[AGENT_SECURITY.md](AGENT_SECURITY.md). In short: it queries as the signed-in
+user, so every control above applies to it unchanged, and it can only propose
+changes.
+
 ## Known gaps
 
 These are not defended yet. They are listed so nobody assumes otherwise.
