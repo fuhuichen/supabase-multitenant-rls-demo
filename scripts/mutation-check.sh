@@ -5,7 +5,7 @@
 set -euo pipefail
 
 DB_CONTAINER="${DB_CONTAINER:-supabase_db_requestdesk}"
-TABLES=(organizations memberships requests request_contacts comments audit_log profiles)
+TABLES=(organizations memberships requests request_contacts comments audit_log profiles documents assistant_runs)
 sql() { docker exec "$DB_CONTAINER" psql -U postgres -qAt -c "$1"; }
 
 echo "Baseline: all tests must pass with protection on."

@@ -8,6 +8,7 @@ export default async function OrgLayout({ children, params }: LayoutProps<"/app/
   const links = [
     [`/app/${slug}`, "Requests"],
     [`/app/${slug}/members`, "Members"],
+    [`/app/${slug}/assistant`, "Assistant"],
     ...(canManage(role) ? [[`/app/${slug}/audit`, "Audit log"]] : []),
     ...(org.public_board ? [[`/b/${slug}`, "Public board"]] : []),
   ];

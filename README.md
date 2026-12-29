@@ -2,12 +2,16 @@
 
 A multi-tenant request tracker on Next.js and Supabase, built to show one
 thing properly: **tenant isolation and role-based access that you can verify
-yourself.**
+yourself**, including for the AI assistant built into it.
 
 - 30 tests attack the running API as six different actors and check what each
   one can read and write.
-- A mutation check switches protection off, one table at a time, and confirms
-  the tests notice.
+- 23 more attack the AI assistant with a scripted hostile model: it asks for
+  other tenants' data, obeys instructions hidden in a document, invents tools
+  and never stops. See [assistant security](docs/AGENT_SECURITY.md).
+- Two mutation checks confirm the tests notice when protection is removed:
+  one switches row-level security off table by table, the other deletes the
+  assistant's controls from its code one at a time.
 - A [threat model](docs/THREAT_MODEL.md) maps every threat to the rule that
   stops it and the test that proves it.
 - A [sample audit report](docs/audit/2026-12-sample-audit.md) documents three
@@ -16,7 +20,7 @@ yourself.**
   that version.
 
 Stack: Next.js 16 (App Router, TypeScript), Supabase (PostgreSQL, row-level
-security, Auth), Tailwind CSS, Vitest.
+security, Auth), Tailwind CSS, Vitest, Claude API for the assistant.
 
 ## What it does
 
@@ -27,6 +31,9 @@ security, Auth), Tailwind CSS, Vitest.
 - Member management.
 - An audit log of status, visibility and membership changes, written by
   database triggers.
+- An AI assistant that answers from the organization's requests and knowledge
+  base. It sees only what the person asking can see, and it proposes changes
+  instead of making them.
 
 ## How access control works
 
@@ -39,6 +46,10 @@ security, Auth), Tailwind CSS, Vitest.
    `create_organization`, `add_member`, `submit_public_request`.
 4. **Least privilege on tables.** For example, no API role has any write grant
    on `audit_log`.
+
+5. **The assistant gets no access of its own.** Its tools query as the
+   signed-in user, so the same policies apply to it. The model is assumed to
+   be hostile; see [assistant security](docs/AGENT_SECURITY.md).
 
 The schema is in [`supabase/migrations`](supabase/migrations).
 
@@ -57,10 +68,14 @@ npm run dev
 Open http://localhost:3000, create an account, then create an organization.
 The public board is at `/b/<your-url-name>`.
 
+The assistant page needs Claude API credentials on the server
+(`ANTHROPIC_API_KEY` in `.env.local`). Without them the page loads and
+questions are disabled. The tests do not need them.
+
 ## Test it
 
 ```
-npm test              # 30 access-control tests against the local API
+npm test              # 53 tests: 30 on access control, 23 on the assistant
 npm run test:mutation # proves the tests fail when protection is removed
 ```
 
